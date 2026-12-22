@@ -13,7 +13,7 @@ export interface WebhookPayload {
   subproceso?: string;
   sessionId: string;
   category?: string | null;
-  esSeleccionProceso?: boolean;
+  isProcessSelection?: boolean;
   [key: string]: unknown;
 }
 
@@ -47,34 +47,29 @@ export async function postToWebhook(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  // Adaptar payload al formato que espera la Edge Function
-  const edgePayload = {
-    mensaje: payload.message,
-    modo: payload.category ?? '',
-    proceso: payload.proceso ?? '',
-    macroproceso: payload.macroproceso ?? '',
-    subproceso: payload.subproceso ?? '',
+  const requestPayload = {
+    message: payload.message,
+    module: payload.category === 'gestion' ? 'glosario' : payload.category ?? '',
+    proceso: payload.proceso ?? null,
+    macroproceso: payload.macroproceso ?? null,
+    subproceso: payload.subproceso ?? null,
     sessionId: payload.sessionId,
-    esSeleccionProceso: payload.esSeleccionProceso ?? false,
+    isProcessSelection: payload.isProcessSelection ?? false,
   };
-
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 
   try {
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${anonKey}`,
       },
       signal: controller.signal,
-      body: JSON.stringify(edgePayload),
+      body: JSON.stringify(requestPayload),
     });
 
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const errorText = await response.text();
       throw new Error(`HTTP ${response.status}`);
     }
 

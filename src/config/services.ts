@@ -18,15 +18,8 @@ export interface ServiceDefinition {
   comingSoon?: boolean;
 }
 
-// URL base de tus Edge Functions
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? '';
-const AVA_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/AVA`;
-
-// URLs independientes por flujo (desde .env)
-const WEBHOOK_AVA_CAPACITACION = import.meta.env.VITE_WEBHOOK_AVA_CAPACITACION ?? AVA_FUNCTION_URL;
-const WEBHOOK_AVA_CONSULTA     = import.meta.env.VITE_WEBHOOK_AVA_CONSULTA     ?? AVA_FUNCTION_URL;
-const WEBHOOK_AVA_SIMULADOR    = import.meta.env.VITE_WEBHOOK_AVA_SIMULADOR    ?? AVA_FUNCTION_URL;
-const WEBHOOK_AVA_GESTION      = import.meta.env.VITE_WEBHOOK_AVA_GESTION      ?? AVA_FUNCTION_URL;
+// Un único webhook de n8n enruta los cuatro módulos de EVA.
+const EVA_WEBHOOK_URL = import.meta.env.VITE_EVA_WEBHOOK_URL ?? '';
 
 export const SERVICES: Record<string, ServiceDefinition> = {
   ava: {
@@ -36,10 +29,10 @@ export const SERVICES: Record<string, ServiceDefinition> = {
     icon: '🧠',
     description: 'Capacitación SGC, consultas ISO 9001 y simulador de auditorías',
     webhooks: {
-      capacitacion: WEBHOOK_AVA_CAPACITACION,
-      consulta:     WEBHOOK_AVA_CONSULTA,
-      simulador:    WEBHOOK_AVA_SIMULADOR,
-      gestion:      WEBHOOK_AVA_GESTION,
+      capacitacion: EVA_WEBHOOK_URL,
+      consulta:     EVA_WEBHOOK_URL,
+      simulador:    EVA_WEBHOOK_URL,
+      gestion:      EVA_WEBHOOK_URL,
     },
     defaultWebhookKey: 'capacitacion',
     enabled: true,

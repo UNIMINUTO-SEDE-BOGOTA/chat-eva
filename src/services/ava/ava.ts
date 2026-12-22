@@ -320,6 +320,7 @@ export async function avaSendProcessSelection(
     subproceso: '',
     sessionId,
     category: chat.category,
+    isProcessSelection: true,
   });
 
   hideTypingIndicator();
@@ -358,7 +359,7 @@ export async function avaSendMessage(
     subproceso: '',
     sessionId,
     category: chat.category,
-    esSeleccionProceso: false,
+    isProcessSelection: false,
   });
 
   hideTypingIndicator();
