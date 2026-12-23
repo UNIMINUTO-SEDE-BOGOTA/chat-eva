@@ -35,10 +35,9 @@ export function loadChats(): Chat[] {
       category:     chat.category    ?? null,
       macroproceso: chat.macroproceso ?? null,
       process:      chat.process     ?? null,
-      // ▼ Siempre arranca en 'welcome' sin importar cómo fue guardado.
-      //   Esto hace que al reabrir la app se muestre la pantalla principal
-      //   con los módulos, no la última conversación activa.
-      state:        'welcome',
+      // La app muestra la pantalla principal al iniciar; el estado del
+      // chat debe conservarse al retomarlo desde el historial.
+      state:        chat.state ?? 'welcome',
       createdAt:    chat.createdAt   ?? new Date().toISOString(),
     }));
   } catch (e) {

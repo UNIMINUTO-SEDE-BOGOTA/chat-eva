@@ -169,7 +169,7 @@ export function avaSelectCategory(
     consulta: `Bienvenido al módulo de consulta ISO 9001:2015, para comenzar el chat, puedes iniciar saludando a EVA. \n\n Por ejemplo, puedes escribir "Hola EVA" o "Buenos días".`,
     
     // 🔥 NUEVO MENSAJE PARA GLOSARIO - COMPLETAMENTE DIFERENTE
-    gestion: `📖 **¡Bienvenido al Glosario SGC - ISOLUCION!** 📖\n\n━━━\n✨ **Módulo Especial de Consulta Rápida** ✨\n━━━\n\nEste es un espacio dedicado a resolver tus dudas sobre términos del **Sistema de Gestión de Calidad**.\n\n🔍 **¿Cómo funciona?**\n• Escribe cualquier palabra o término que quieras consultar\n• Ejemplo: *"¿Qué es ISO 9001?"* o *"Define No Conformidad"*\n• También puedes preguntar: *"Qué significa PDCA"* o *"Qué es un proceso"*\n\n📚 **Recibirás:**\n• Una definición clara y sencilla\n• Ejemplos aplicados a UNIMINUTO\n• Referencias a la normativa ISO 9001:2015\n• Contexto práctico para tu trabajo diario\n\n💡 **Términos populares para consultar:**\n• Calidad • Proceso • Procedimiento • Indicador\n• No Conformidad • Acción Correctiva • Mejora Continua\n• Ciclo PHVA • Enfoque a procesos • Riesgo y Oportunidad\n\n━━━\n✨ **Para iniciar escribe "Hola" en el chat.** 👇\n━━━`,
+    gestion: `📖 **¡Bienvenido al Glosario SGC - ISOLUCION!** 📖\n\n━━━\n✨ **Módulo Especial de Consulta Rápida** ✨\n━━━\n\nEste es un espacio dedicado a resolver tus dudas sobre términos del **Sistema de Gestión de Calidad**.\n\n🔍 **¿Cómo funciona?**\n• Escribe cualquier palabra o término que quieras consultar\n• Ejemplo: *"¿Qué es ISO 9001?"* o *"Define No Conformidad"*\n• También puedes preguntar: *"Qué significa PDCA"* o *"Qué es un proceso"*\n\n📚 **Recibirás:**\n• Una definición clara y sencilla\n• Ejemplos aplicados a UNIMINUTO\n• Referencias a la normativa ISO 9001:2015\n• Contexto práctico para tu trabajo diario\n\n💡 **Términos populares para consultar:**\n• Calidad • Proceso • Procedimiento • Indicador\n• No Conformidad • Acción Correctiva • Mejora Continua\n• Ciclo PHVA • Enfoque a procesos • Riesgo y Oportunidad\n\n━━━\n🔗 **Accede a ISOLUCIÓN:** https://isolucion.uniminuto.edu/frmHome.aspx\n\n✨ **Para iniciar escribe "Hola" en el chat.** 👇\n━━━`,
     
     simulador: `🎮 **Bienvenido al Simulador de Auditorías** 🎮\n\nEste módulo está diseñado para realizar una preauditoría de tus procesos, que consiste en una simulación de auditoría donde te haré una serie de preguntas relacionadas con el macroproceso que elijas.\n\n¡Empecemos! Selecciona el macroproceso que deseas auditar.\n\n(No olvides que si quieres cambiar de categoría debes iniciar un nuevo chat.)`,
   };
@@ -297,8 +297,11 @@ export async function avaSendProcessSelection(
   macro: string,
   save: () => void
 ): Promise<void> {
+  if (chat.macroproceso || chat.process) return;
   chat.process = subproceso;
   chat.macroproceso = macro;
+  chat.state = 'process_selected';
+  document.getElementById('processSelectionDiv')?.remove();
 
   chat.messages.push({
     role: 'user',
@@ -369,8 +372,8 @@ export async function avaSendMessage(
 
 // ── Special message renderer (called by ChatRenderer) ─────────
 
-export function avaRenderSpecial(type: string): void {
-  if (type === 'process_selection') {
+export function avaRenderSpecial(type: string, chat?: Chat): void {
+  if (type === 'process_selection' && !chat?.macroproceso && !chat?.process) {
     renderProcessSelection();
   }
 }

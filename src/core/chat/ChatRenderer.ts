@@ -86,7 +86,7 @@ export function renderMessage(message: ChatMessage, labelOverride?: string): voi
  */
 export function renderMessages(
   chat: Chat,
-  onSpecialMessage?: (content: string) => void
+  onSpecialMessage?: (content: string, chat: Chat) => void
 ): void {
   const container = document.getElementById('messagesContainer');
   const welcome = document.getElementById('welcomeScreen');
@@ -104,7 +104,7 @@ export function renderMessages(
 
   chat.messages.forEach(msg => {
     if (msg.content.startsWith('__SPECIAL__:') && onSpecialMessage) {
-      onSpecialMessage(msg.content.replace('__SPECIAL__:', '').trim());
+      onSpecialMessage(msg.content.replace('__SPECIAL__:', '').trim(), chat);
     } else {
       renderMessage(msg);
     }

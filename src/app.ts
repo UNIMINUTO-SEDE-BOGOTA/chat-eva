@@ -96,9 +96,11 @@ export class App {
       const chat = this.currentChat;
       if (!chat) return;
       avaSendProcessSelection(chat, sub, macro, () => this.save()).then(() => {
-        renderMessages(chat, avaRenderSpecial);
+        if (this.currentChatId === chat.id) {
+          renderMessages(chat, avaRenderSpecial);
+          updateInputState(chat.state, this.isCurrentChatSending());
+        }
         this.renderSidebar();
-        updateInputState(chat.state, this.isCurrentChatSending());
       });
     });
   }
@@ -172,6 +174,11 @@ export class App {
   }
 
   private avaOnSelectCategory(category: string): void {
+    // La pantalla inicial puede estar mostrando un chat del historial.
+    // Cada elección de módulo inicia una conversación independiente.
+    if (this.currentChat?.messages.length || this.currentChat?.category) {
+      this.createNewChat();
+    }
     const chat = this.currentChat;
     if (!chat) return;
 
