@@ -6,10 +6,16 @@
 export type ChatRole = 'user' | 'assistant';
 export type ChatState = 'welcome' | 'category_selected' | 'process_selected' | 'chatting';
 
+export interface ChatSource {
+  title: string;
+  page: number;
+}
+
 export interface ChatMessage {
   role: ChatRole;
   content: string;
   timestamp: string;
+  sources?: ChatSource[];
 }
 
 export interface Chat {

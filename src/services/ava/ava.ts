@@ -26,43 +26,27 @@ const CATEGORY_NAMES: Record<string, string> = {
   gestion: '📖 Glosario SGC - ISOLUCION',
 };
 
-// IMPORTANTE: estos nombres deben coincidir EXACTO con los campos
-// `macroproceso` y `proceso` que quedan en Supabase (ver MAPA_PROCESOS
-// del workflow n8n de ingesta). Si cambias un nombre aquí sin cambiarlo
-// allá, el filtro del RAG no va a encontrar los chunks correctos.
+// Procesos con documentación identificada en eva.documents.
+// Este inventario no certifica que el mapa institucional siga vigente.
 const PROCESOS: Record<string, string[]> = {
   'Docencia': [
     'Enseñanza, Aprendizaje y Evaluación',
     'Vida Estudiantil',
-    'Desarrollo Curricular',
   ],
   'Investigación': [
     'Investigación Formativa',
     'I+D+I+C',
-    'Gestión Editorial',
     'Transferencia de Conocimiento y Tecnología',
   ],
   'Proyección Social': [
     'Educación Continua',
     'Gestión de Empleabilidad',
-    'Práctica Profesional',
-    'Práctica en Responsabilidad Social',
-    'Voluntariado',
-    'Relacionamiento con Egresados',
-    'Articulación',
-    'Gestión y Desarrollo del Emprendimiento',
   ],
   'Gestión Administrativa y Financiera': [
     'Gestión de Ingresos',
-    'Planeación Financiera y Presupuesto',
-    'Contabilidad Financiera y Costeo',
     'Aprovisionamiento',
-    'Administración de Tesorería',
-    'Gestión Documental',
-    'Gestión Académico Administrativo',
   ],
   'Gestión de Mercadeo y Posicionamiento': [
-    'Investigación de Mercados',
     'Comercialización y Ventas',
   ],
   'Bienestar Institucional E Identidad Misional': [
@@ -102,7 +86,6 @@ const PROCESOS: Record<string, string[]> = {
   'Relaciones Interinstitucionales': [
     'Alianzas Estratégicas',
     'Asuntos Globales',
-    'Comunicaciones Corporativas',
   ],
 };
 
@@ -169,7 +152,7 @@ export function avaSelectCategory(
     consulta: `Bienvenido al módulo de consulta ISO 9001:2015, para comenzar el chat, puedes iniciar saludando a EVA. \n\n Por ejemplo, puedes escribir "Hola EVA" o "Buenos días".`,
     
     // 🔥 NUEVO MENSAJE PARA GLOSARIO - COMPLETAMENTE DIFERENTE
-    gestion: `📖 **¡Bienvenido al Glosario SGC - ISOLUCION!** 📖\n\n━━━\n✨ **Módulo Especial de Consulta Rápida** ✨\n━━━\n\nEste es un espacio dedicado a resolver tus dudas sobre términos del **Sistema de Gestión de Calidad**.\n\n🔍 **¿Cómo funciona?**\n• Escribe cualquier palabra o término que quieras consultar\n• Ejemplo: *"¿Qué es ISO 9001?"* o *"Define No Conformidad"*\n• También puedes preguntar: *"Qué significa PDCA"* o *"Qué es un proceso"*\n\n📚 **Recibirás:**\n• Una definición clara y sencilla\n• Ejemplos aplicados a UNIMINUTO\n• Referencias a la normativa ISO 9001:2015\n• Contexto práctico para tu trabajo diario\n\n💡 **Términos populares para consultar:**\n• Calidad • Proceso • Procedimiento • Indicador\n• No Conformidad • Acción Correctiva • Mejora Continua\n• Ciclo PHVA • Enfoque a procesos • Riesgo y Oportunidad\n\n━━━\n🔗 **Accede a ISOLUCIÓN:** https://isolucion.uniminuto.edu/frmHome.aspx\n\n✨ **Para iniciar escribe "Hola" en el chat.** 👇\n━━━`,
+    gestion: `📖 **¡Bienvenido al Glosario SGC - ISOLUCION!** 📖\n\n━━━\n✨ **Módulo Especial de Consulta Rápida** ✨\n━━━\n\nEste es un espacio dedicado a resolver tus dudas sobre términos del **Sistema de Gestión de Calidad**.\n\n🔍 **¿Cómo funciona?**\n• Escribe cualquier palabra o término que quieras consultar\n• Ejemplo: *"¿Qué es ISO 9001?"* o *"Define No Conformidad"*\n• También puedes preguntar: *"Qué significa PDCA"* o *"Qué es un proceso"*\n\n📚 **Recibirás:**\n• Una definición clara y sencilla\n• Ejemplos identificados como hipotéticos cuando no haya un caso institucional documentado\n• Páginas documentales recuperadas cuando estén disponibles\n• Contexto práctico para tu trabajo diario\n\n💡 **Términos populares para consultar:**\n• Calidad • Proceso • Procedimiento • Indicador\n• No Conformidad • Acción Correctiva • Mejora Continua\n• Ciclo PHVA • Enfoque a procesos • Riesgo y Oportunidad\n\n━━━\n🔗 **Accede a ISOLUCIÓN:** https://isolucion.uniminuto.edu/frmHome.aspx\n\n✨ **Para iniciar escribe "Hola" en el chat.** 👇\n━━━`,
     
     simulador: `🎮 **Bienvenido al Simulador de Auditorías** 🎮\n\nEste módulo está diseñado para realizar una preauditoría de tus procesos, que consiste en una simulación de auditoría donde te haré una serie de preguntas relacionadas con el macroproceso que elijas.\n\n¡Empecemos! Selecciona el macroproceso que deseas auditar.\n\n(No olvides que si quieres cambiar de categoría debes iniciar un nuevo chat.)`,
   };
@@ -327,7 +310,7 @@ export async function avaSendProcessSelection(
   });
 
   hideTypingIndicator();
-  chat.messages.push({ role: 'assistant', content: reply, timestamp: new Date().toISOString() });
+  chat.messages.push({ role: 'assistant', content: reply.text, sources: reply.sources, timestamp: new Date().toISOString() });
   chat.state = 'chatting';
   save();
 }
@@ -366,7 +349,7 @@ export async function avaSendMessage(
   });
 
   hideTypingIndicator();
-  chat.messages.push({ role: 'assistant', content: reply, timestamp: new Date().toISOString() });
+  chat.messages.push({ role: 'assistant', content: reply.text, sources: reply.sources, timestamp: new Date().toISOString() });
   save();
 }
 

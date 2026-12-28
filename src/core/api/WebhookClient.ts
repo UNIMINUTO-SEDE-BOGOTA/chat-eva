@@ -4,6 +4,8 @@
 // Reutilizable por cualquier servicio.
 // ============================================================
 
+import type { ChatSource } from '../../models/chat';
+
 const REQUEST_TIMEOUT_MS = 300_000;
 
 export interface WebhookPayload {
@@ -23,7 +25,22 @@ export interface WebhookResponse {
   text?: string;
   response?: string;
   message?: string | { content: string };
+  sources?: unknown;
   [key: string]: unknown;
+}
+
+export interface EvaReply {
+  text: string;
+  sources: ChatSource[];
+}
+
+class EvaHttpError extends Error {
+  readonly userMessage: string;
+
+  constructor(userMessage: string, statusCode: number) {
+    super(`HTTP ${statusCode}`);
+    this.userMessage = userMessage;
+  }
 }
 
 // ── Validation ───────────────────────────────────────────────
@@ -42,7 +59,7 @@ export function isValidWebhookUrl(url: string | undefined): boolean {
 export async function postToWebhook(
   url: string,
   payload: WebhookPayload
-): Promise<string> {
+): Promise<EvaReply> {
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -70,15 +87,18 @@ export async function postToWebhook(
     clearTimeout(timeoutId);
 
     if (!response.ok) {
+      const data = await parseResponse(response);
+      const serverMessage = extractServerErrorMessage(data);
+      if (serverMessage) throw new EvaHttpError(serverMessage, response.status);
       throw new Error(`HTTP ${response.status}`);
     }
 
     const data = await parseResponse(response);
-    return extractReply(data);
+    return { text: extractReply(data), sources: extractSources(data) };
   } catch (error) {
     clearTimeout(timeoutId);
     console.error('💥 Error en fetch:', (error as Error).name, (error as Error).message);
-    return buildErrorMessage(error);
+    return { text: buildErrorMessage(error), sources: [] };
   }
 }
 
@@ -115,9 +135,40 @@ export function extractReply(data: WebhookResponse | string | unknown): string {
   return 'Lo siento, no pude procesar tu solicitud.';
 }
 
+export function extractSources(data: unknown): ChatSource[] {
+  const response = Array.isArray(data) ? data[0] : data;
+  const raw = response && typeof response === 'object'
+    ? (response as WebhookResponse).sources : null;
+  if (!Array.isArray(raw)) return [];
+
+  const seen = new Set<string>();
+  return raw.flatMap((item): ChatSource[] => {
+    if (!item || typeof item !== 'object') return [];
+    const source = item as Record<string, unknown>;
+    const title = typeof source.title === 'string' ? source.title.trim() : '';
+    const page = Number(source.page);
+    if (!title || !Number.isInteger(page) || page < 1) return [];
+    const key = `${title}\u0000${page}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ title, page }];
+  });
+}
+
+function extractServerErrorMessage(data: unknown): string | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const error = (data as { error?: unknown }).error;
+  if (!error || typeof error !== 'object' || Array.isArray(error)) return null;
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  return code === 'model_unavailable' && typeof message === 'string'
+    ? message.trim().slice(0, 200) || null
+    : null;
+}
+
 // ── Error messages ────────────────────────────────────────────
 
 function buildErrorMessage(error: unknown): string {
+  if (error instanceof EvaHttpError) return error.userMessage;
   if ((error as Error)?.name === 'AbortError') {
     return '⏰ La consulta está tomando más de 5 minutos. Por favor, intenta con una pregunta más específica.';
   }

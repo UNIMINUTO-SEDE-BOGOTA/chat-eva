@@ -73,6 +73,20 @@ export function renderMessage(message: ChatMessage, labelOverride?: string): voi
   content.innerHTML = formatMessage(message.content);
 
   body.append(label, content);
+  if (message.role === 'assistant' && message.sources?.length) {
+    const sources = document.createElement('div');
+    sources.className = 'message-sources';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Páginas documentales recuperadas:';
+    const list = document.createElement('ul');
+    message.sources.forEach(source => {
+      const item = document.createElement('li');
+      item.textContent = `${source.title}, página ${source.page}`;
+      list.appendChild(item);
+    });
+    sources.append(heading, list);
+    body.appendChild(sources);
+  }
   div.append(avatar, body);
   container.appendChild(div);
 }

@@ -1,109 +1,40 @@
+# GUI de EVA
 
-# 🤖 AVA - AI Assistant
-AVA es una interfaz de chat inteligente, moderna y de alto rendimiento, diseñada para ofrecer una experiencia de usuario fluida y reactiva. Construida sobre el ecosistema de Vite y con la seguridad tipada de TypeScript, AVA permite una interacción natural con modelos de Inteligencia Artificial.
+Interfaz de chat para los módulos Capacitación SGC, Consulta ISO 9001:2015, Simulador de Auditorías y Glosario SGC. La GUI conserva su diseño existente. Está construida con Vite y TypeScript; el código de la aplicación se encuentra en `src/`.
 
-## ✨ Características Principales
-⚡ Arquitectura Ultra-rápida: Desarrollado con Vite para un tiempo de carga y un HMR (Hot Module Replacement) casi instantáneos.
+## Integración vigente
 
-### 🔷 TypeScript Nativo:
-Código robusto, mantenible y con tipado estricto para reducir errores en tiempo de ejecución.
+La GUI envía solicitudes JSON directamente al webhook de n8n definido en `VITE_EVA_WEBHOOK_URL`. n8n usa Neon para conversaciones e índice documental, Groq para generar respuestas y Backblaze B2 para conservar los PDF originales. El módulo visible `gestion` se envía como `glosario`. Consulte [INTEGRACION_N8N.md](INTEGRACION_N8N.md) para el contrato y [../OPERACION_DOCUMENTAL.md](../OPERACION_DOCUMENTAL.md) para la carga manual de documentos.
 
-### 📱 Diseño Responsivo:
-Interfaz optimizada para escritorio, tablets y dispositivos móviles.
+El dominio estable de la GUI publicada es <https://chat-eva-seven.vercel.app/>. El flujo de n8n ya publicó las mejoras de búsqueda, Capacitación y manejo de fallos de Groq en la versión `f199a695-2314-4f23-9e43-05a3122f8962`. Los cambios locales que muestran fuentes, presentan el error del modelo y reducen el catálogo del Simulador siguen sin desplegarse; no debe atribuirse a la GUI publicada ese comportamiento hasta hacer un nuevo despliegue y probarlo.
 
-### 🎨 UI Moderna:
-Estética minimalista centrada en la legibilidad y la experiencia de usuario.
+## Desarrollo local
 
-### 🚀 Escalable:
-Estructura de carpetas modular lista para integrar múltiples proveedores de IA.
+Requiere Node.js y npm. Desde `chat-eva/`:
 
-### 🛠️ Stack Tecnológico
-Frontend: React.js (o el framework que estés usando, ej. Vue/Svelte).
-
-Herramienta de Construcción: Vite.
-
-### Lenguaje:
-TypeScript.
-
-Estilos: [Tailwind CSS / Styled Components] (ajustar según tu elección).
-
-Iconografía: Lucide React / FontAwesome.
-
-## 📦 Instalación y Configuración
-Sigue estos pasos para ejecutar el proyecto localmente:
-
-1. Clonar el repositorio
-
-Bash
-
-git clone
-
-cd ava-ai-chat
-
-2. Instalar dependencias
-
-Bash
-
+```powershell
+Copy-Item .env.example .env
 npm install
-
-# o
-
-yarn install
-
-3. Variables de entorno
-   
-Crea un archivo .env en la raíz del proyecto para tus claves de API:
-
-Fragmento de código
-
-VITE_AI_API_KEY=clave de supabase
-
-VITE_API_URL=https://api.de.supabase.com
-
-4. Ejecutar en modo desarrollo
-   
-Bash
-
 npm run dev
+```
 
-## 🏗️ Estructura del Proyecto
+`.env.example` contiene la URL del webhook de producción. Para probar sin escribir conversaciones en producción, sustituya esa URL en su `.env` local por un destino de prueba controlado. Las variables `VITE_` quedan visibles en el navegador: **no coloque en ellas claves de Groq, Neon ni Backblaze**.
 
-Plaintext
+Comprobaciones locales:
 
-src/
+```powershell
+npx tsc --noEmit
+npm run build
+```
 
-├── assets/       # Imágenes y recursos estáticos
+`npm run build` genera `dist/`. El proyecto no declara un script `lint`.
 
-├── components/   # Componentes reutilizables (Chat, Message, Input)
+## Estado y documentación
 
-├── hooks/        # Lógica de estados y llamadas a la API
+- [../AGENTS.md](../AGENTS.md): decisiones vigentes, estados publicados y borradores.
+- [../OPERACION_DOCUMENTAL.md](../OPERACION_DOCUMENTAL.md): ubicación del bucket, rutas leídas y pasos para cargar e indexar un PDF.
+- [../PRUEBAS_GUI_2026-12-22.md](../PRUEBAS_GUI_2026-12-22.md): resultados históricos de la GUI publicada en esa fecha; sus hallazgos no describen los borradores posteriores.
+- [../VALIDACION_BORRADOR_2026-12-28.md](../VALIDACION_BORRADOR_2026-12-28.md): pruebas reales del borrador n8n y verificación visual de fuentes en la GUI local.
+- [INTEGRACION_N8N.md](INTEGRACION_N8N.md): formato de solicitud y respuesta.
 
-├── services/     # Configuración de clientes de IA (OpenAI, Anthropic, etc.)
-
-├── types/        # Definiciones de interfaces TypeScript
-
-└── App.tsx       # Punto de entrada principal
-
-## 🚀 Scripts Disponibles
-
-npm run dev: 
-Inicia el servidor de desarrollo.
-
-npm run build: 
-Compila la aplicación para producción en la carpeta dist/.
-
-npm run preview: 
-Permite previsualizar la versión de producción localmente.
-
-npm run lint: 
-Ejecuta el linter para asegurar la calidad del código.
-
-## 🛡️ Seguridad y Buenas Prácticas
-
-AVA está diseñado siguiendo los estándares de:
-
-Sanitización de entradas: Prevención de ataques XSS en los mensajes del chat.
-
-Variables de entorno: Uso estricto de VITE_ para proteger datos sensibles en el cliente.
-
-Manejo de errores: Feedback visual al usuario ante fallos de conexión o cuotas de API agotadas.
+Los dos archivos `.docx` de la raíz son manuales de referencia de la arquitectura anterior. Se conservan como fuentes históricas y pueden diferir de la instalación actual.

@@ -186,6 +186,15 @@
 }
 
 /* ── PROCESOS ─────────────────────────────────────────────── */
+.message-sources {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.message-sources ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
 
 .process-selection {
   width: 100%;
